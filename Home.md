@@ -27,6 +27,7 @@
 <dd><a href="#Controller_tracks">Controller tracks</a>
 <dd><a href="#Tempo_tracks">Tempo tracks</a>
 <dd><a href="#Modulator_tracks">Modulator tracks</a>
+<dd><a href="#Internal_tracks">Internal tracks</a>
 <dt>Modulation
 <dd><a href="#Mute_modulation">Mute modulation</a>
 <dd><a href="#Note_modulation">Note modulation</a>
@@ -111,6 +112,7 @@
 <dt>Graph
 <dd><a href="#Graphviz_Folder">Graphviz Folder</a>
 <dd><a href="#Graph_Handles_Unicode">Graph Handles Unicode</a>
+<dd><a href="#Use_Cairo">Use Cairo</a>
 </dl>
 <dd><dl>
 <dt>General
@@ -238,6 +240,7 @@
 <dd><a href="#Modular_arithmetic">Modular arithmetic</a>
 <dd><a href="#Clipping">Clipping</a>
 <dd><a href="#Unicode">Unicode</a>
+<dd><a href="#Undersized_graph_text">Undersized graph text</a>
 <dt>Reference
 <dd><a href="#Options_Summary">Options Summary</a>
 <dd><a href="#Shortcuts">Shortcuts</a>
@@ -373,6 +376,7 @@
 <tr><td><a href="#Controller_tracks">Wheel</a></td><td>Pitch bend message</td><td>Signed pitch bend value (most significant byte only)</td></tr>
 <tr><td><a href="#Tempo_tracks">Tempo</a></td><td>Tempo change message</td><td>Signed fractional tempo change</td></tr>
 <tr><td><a href="#Modulator_tracks">Modulator</a></td><td>Nothing</td><td>Depends on the <a href="#Modulations">modulation</a> type</td></tr>
+<tr><td><a href="#Internal_tracks">Internal</a></td><td>Depends on controller number</td><td>Internal controller value</td></tr>
 </table>
 
 <a name="Steps"><h2>Steps</h2></a>
@@ -470,7 +474,7 @@
 <p><table border=1 cellpadding=2 cellspacing=0>
 <tr><th>Target track type</th><th>Supported modulation types</th></tr>
 <tr><td>Note</td><td>All except Tempo</td></tr>
-<tr><td>Key Aftertouch, Control, Patch, Channel Aftertouch, Wheel</td><td>Mute, Position, Velocity, Offset</td></tr>
+<tr><td>Key Aftertouch, Control, Patch, Channel Aftertouch, Wheel, Internal</td><td>Mute, Position, Velocity, Offset</td></tr>
 <tr><td>Tempo</td><td>Mute, Position, Tempo</td></tr>
 <tr><td>Modulator</td><td>Mute, Position, Offset; also Note but only if target is a Scale or Chord modulator</td></tr>
 </table>
@@ -736,6 +740,28 @@
 
 <p>It's recommended to give modulator tracks a small negative time <a href="#Track_Offset">offset</a>, so that they're slightly ahead of their targets. This avoids races and track order dependencies.
 
+<a name="Internal_tracks"><h2>Internal tracks</h2></a>
+
+<p>An internal track alters the sequencer's behavior. Internal tracks are analogous to <a href="#Controller_tracks">controller tracks</a>, but instead of transmitting control change messages to the <a href="#Output_Device">output device</a>, they're handled within the sequencer.
+
+<p>An internal track accesses an <a href="#Internal_controllers">internal controller</a>. Up to 128 internal controllers are possible, though relatively few are currently implemented. Which internal controller is accessed depends on the <em>control number</em>, which is specified via the track's <a href="#Track_Note">note</a> property. Some of the internal controllers <a href="#Internal_versus_external_controllers">emulate</a> existing MIDI controllers, and in such cases the same control number is used. For example, one of the internal controllers implements sustain, and like the MIDI sustain controller, it uses control number 64. The supported internal controllers are shown in the table below.
+
+<p>Internal tracks are <em>per-channel</em>, meaning that each internal track operates on a single MIDI channel, selected via the track's <a href="#Track_Channel">channel</a> property. To operate on multiple channels, create multiple internal tracks, one for each of the desired channels.
+
+<a name="Internal_controllers"><h3>Internal controllers</h3></a>
+
+<p><table border=1 cellpadding=2 cellspacing=0>
+<tr><th>Control Number</th><th>Name</th><th>Function</th></tr>
+<tr><td>63</td><td>Note Overlap</td><td>Sets the channel's method of correcting <a href="#Note_Overlap">note overlaps</a>. Track steps are interpreted as unsigned values. A value of zero selects Split, and any other value selects Merge. This controller overrides the Overlaps setting in the <a href="#Channels_bar">Channels bar</a>. This controller only works if the note overlap <a href="#Master_properties">master property</a> is set to Prevent, otherwise it has no effect.</td></tr>
+<tr><td>64</td><td>Sustain</td><td>Sets the channel's sustain switch. Track steps are interpreted as unsigned values. A value of zero turns sustain off, and any other value turns it on. While sustain is on, all active notes on the channel are sustained, regardless of their durations. This applies both to notes that are already active when sustain is switched on, and to notes that are triggered while sustain is on. When sustain is switched off, notes with expired durations stop immediately, but notes with duration remaining continue until their durations expire.</td></tr>
+<tr><td>66</td><td>Sostenuto</td><td>Sets the channel's sostenuto switch. Track steps are interpreted as unsigned values. A value of zero turns sostenuto off, and any other value turns it on. Sostenuto is similar to sustain, except that it only sustains notes that are already active when sostenuto is switched on. Notes that are triggered while sostenuto is on are <em>not</em> sustained. Sostenuto is typically used to hold a note or chord, and then play melodies over the held note or chord. When sostenuto is switched off, notes with expired durations stop immediately, but notes with duration remaining continue until their durations expire. Sostenuto can be combined with sustain.</td></tr>
+<tr><td>123</td><td>All Notes Off</td><td>Turns off all notes on the channel. Track steps are interpreted as unsigned values. Transitioning from zero to any non-zero value stops all notes immediately, regardless of their durations. Notes that are being held by the sustain or sostenuto internal controllers are also stopped immediately.</td></tr>
+</table>
+
+<a name="Internal_versus_external_controllers"><h3>Internal versus external controllers</h3></a>
+
+<p>Why are internal sustain and sostenuto controllers useful? One reason is that the output device may not implement these controllers correctly or at all. Another reason is that the internal controllers modify the actual note durations, both during <a href="#Play">playback</a> and in the <a href="#Export">MIDI export</a>. Because internal sustain and sostenuto are applied to the note durations, the exported MIDI file will play as intended even if the playback device doesn't support these controllers. The <a href="#Piano_bar">Piano bar</a> also shows the actual note durations resulting from internal sustain and sostenuto, which it doesn't do for the corresponding external controllers.
+
 
 <h1>Modulation</h1>
 
@@ -976,6 +1002,7 @@
 <tr><td>Wheel</td><td>Unused.</td></tr>
 <tr><td>Tempo</td><td>Unused.</td></tr>
 <tr><td>Modulator</td><td>Unused.</td></tr>
+<tr><td>Internal</td><td>Which internal controller is accessed.</td></tr>
 </table>
 
 <p>For <a href="#Note_tracks">note tracks</a>, the note property is normally displayed as a MIDI note name instead of a number (for example C4 instead of 60), however this behavior can be disabled by setting the <a href="#Show_Note_Names">Show Note Names</a> option to false, and the note value can be entered numerically regardless of this option. For channel 10 only, the note property is normally displayed as a General MIDI drum name, using a drop list instead of an edit box, but this can be disabled by setting <a href="#Show_General_MIDI_Names">Show General MIDI Names</a> to false.
@@ -1695,6 +1722,7 @@
 <tr><td><a href="#Record">Record</a></td><td>N/A</td><td>N/A</td><td>Non-zero to record</td></tr>
 <tr><td><a href="#Loop">Loop</a></td><td>N/A</td><td>N/A</td><td>Non-zero to loop</td></tr>
 <tr><td><a href="#Tempo">Tempo</a></td><td>N/A</td><td>N/A</td><td>Fractional multiplier; see <a href="#Tempo_mapping">tempo mapping</a></td></tr>
+<tr><td><a href="#Note_Overlap">Overlaps</a></td><td>N/A</td><td>N/A</td><td>Sets output channel's note overlap method, to Merge if non-zero, otherwise to Split</td></tr>
 </table>
 
 <a name="Learning_mappings"><h3>Learning mappings</h3></a>
@@ -1919,7 +1947,7 @@
 <tr><th>Merge</th><td>Eliminates all but the first note. The overlapping notes are merged into a single note that spans all of them, and gets its velocity from the first note.</td></tr>
 </table>
 
-<p>Selecting a note overlap method is only meaningful if overlap correction is enabled, by setting the Note Overlap <a href="#Master_properties">master property</a> to <b>Prevent</b>. If Note Overlap is set to <b>Allow</b>, overlap correction is disabled and Split versus Merge is irrelevant. The Note Overlap master property enables overlap correction <em>as a whole</em>, whereas the Overlaps column in the Channels bar determines which correction method (Split or Merge) is used for each channel.
+<p>Selecting a note overlap method is only meaningful if overlap correction is enabled, by setting the Note Overlap <a href="#Master_properties">master property</a> to <b>Prevent</b>. If Note Overlap is set to <b>Allow</b>, overlap correction is disabled and Split versus Merge is irrelevant. The Note Overlap master property enables overlap correction <em>as a whole</em>, whereas the Overlaps column in the Channels bar determines which correction method (Split or Merge) is used for each channel. The correction method can also be controlled by an <a href="#Internal_tracks">internal track</a>, or remotely via MIDI <a href="#Mappings">mapping</a>.
 
 <p>Merge has uses beyond overlap correction. It can also be used to concatenate adjacent instances of the same note, so that they become one long note. To do this, you must force the adjacent notes to overlap, typically by slightly increasing their durations, using the <a href="#Track_Duration">track duration</a> property or via <a href="#Duration_modulation">duration modulation</a>.
 
@@ -2067,6 +2095,10 @@
 <a name="Graph_Handles_Unicode"><h3>Graph Handles Unicode</h3></a>
 
 <p>If true, the <a href="#Graph_bar">Graph bar</a> correctly handles <a href="#Unicode">non-ASCII</a> characters in <a href="#Track_Name">track names</a>. This option is only meaningful if Graphviz is installed. Enabling this option adds overhead due to UTF-8 encoding, hence it's disabled by default. With this option disabled, non-ASCII characters may display as question marks in the graph, and can also cause incomplete or erroneous graphs. If you regularly use non-ASCII characters, enable this option.
+
+<a name="Use_Cairo"><h3>Use Cairo</h3></a>
+
+<p>If true, the <a href="#Graph_bar">graph</a> is rendered with the Cairo graphics library, which is included in Graphviz. If you're having problems with the graph's text, enabling this option may help. Graphviz normally outputs high-level instructions in SVG format, which are then rendered by a web browser control. This is efficient, but it can cause problems with fonts. Enabling this option instructs Graphviz to convert fonts to lines and curves instead of relying on the web browser's fonts. This brute force solution greatly increases the size of the SVG files and may reduce graphing performance. Before enabling this option, consider that the most likely cause of <em>undersized</em> graph text is the system display scaling, and a specific fix is available for that, as explained <a href="#Undersized_graph_text">here</a>.
 
 
 <h2>General</h2>
@@ -2903,6 +2935,25 @@
 
 <p>The <a href="#Graph_bar">Graph bar</a> optionally supports Unicode, but the option is disabled by default because it increases overhead. To enable it, set the <a href="#Graph_Handles_Unicode">Graph Handles Unicode</a> option to true.
 
+<a name="Undersized_graph_text"><h2>Undersized graph text</h2></a>
+
+<p>If the <a href="#Graph_bar">graph</a> text is unexpectedly small, the most likely cause is that the system display scaling is greater than 100%, as is often the case when using a high-resolution monitor. To determine whether display scaling is in fact the cause, check its value in Settings / Display / Scale and layout. If display scaling is currently greater than 100%, change it to 100%, and then exit and restart Polymeter. If the graph text is now appropriately sized, display scaling is the cause. Restore the previous display scaling and apply one of the fixes below.
+
+<p>The root cause is that the web browser control is not DPI-aware. An automated fix for that is available from the Polymeter download page. It's a zip archive named Polymeter-Graphviz-small-text-fix.zip, containing a REG file and instructions. The fix makes the web browser control DPI-aware for the Polymeter application only. If you prefer to apply the fix manually using the Registry Editor, follow the instructions below. Note that elevation to administrator privileges may be required.
+
+<p>To fix the problem for the current user <em>only</em>, create the following key:
+<br>HKEY_CURRENT_USER\SOFTWARE\Microsoft\Internet Explorer\Main\FeatureControl\FEATURE_96DPI_PIXEL
+<br>and in that key, create a DWORD value named Polymeter.exe with a value of 1.
+
+<p>To fix the problem for ALL users, create the following key:
+<br>HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Internet Explorer\Main\FeatureControl\FEATURE_96DPI_PIXEL
+<br>and in that key, again create a DWORD value named Polymeter.exe with a value of 1.
+
+<p>The fix for all users shown above only affects the 64-bit version of Polymeter. For the 32-bit version, the key is instead:
+<br>HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Internet Explorer\Main\FeatureControl\FEATURE_96DPI_PIXEL
+
+<p>If the above fixes don't help, you can also try enabling the <a href="#Use_Cairo">Use Cairo</a> option.
+
 
 <h1>Reference</h1>
 
@@ -2932,6 +2983,7 @@
 <tr><th colspan=2>Graph</th></tr>
 <tr><td><a href="#Graphviz_Folder">Graphviz Folder</a></td><td>Location of Graphviz executable files</td></tr>
 <tr><td><a href="#Graph_Handles_Unicode">Graph Handles Unicode</a></td><td>If true, graph handles Unicode characters in track names</td></tr>
+<tr><td><a href="#Use_Cairo">Use Cairo</a></td><td>Render graph with Cairo graphics library</td></tr>
 <tr><th colspan=2>General</th></tr>
 <tr><td><a href="#Show_Property_Descriptions">Show Property Descriptions</a></td><td>If true, show descriptions area in properties bar</td></tr>
 <tr><td><a href="#Automatically_Check_for_Updates">Automatically Check for Updates</a></td><td>Automatically check for newer version of app during startup</td></tr>
@@ -3019,4 +3071,3 @@
 <tr><td>Ctrl+Tab</td><td>Next Document</td><td>Activate the next MDI child window</td></tr>
 <tr><td>Ctrl+Shift+Tab</td><td>Previous Document</td><td>Activate the previous MDI child window</td></tr>
 </table>
-
