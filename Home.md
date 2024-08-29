@@ -340,6 +340,7 @@
 <li><a href="#Controller_tracks">Controller tracks</a> output a MIDI controller, pitch bend, aftertouch, or program change.
 <li><a href="#Tempo_tracks">Tempo tracks</a> output a tempo change.
 <li><a href="#Modulator_tracks">Modulator tracks</a> output nothing, and are used to alter the behavior of other tracks.
+<li><a href="#Internal_tracks">Internal tracks</a> alter the sequencer's behavior.
 </ul>
 
 <p>A track can be edited via the track view, which is vertically split into two <a href="#Panes">panes</a>. The <a href="#Track_Grid">left pane</a> lets you edit the track's properties, while the <a href="#Track_Steps">right pane</a> lets you mute or unmute tracks and edit the track's steps.
@@ -464,7 +465,7 @@
 
 <a name="Nested_modulation"><h3>Nested modulation</h3></a>
 
-<p>Nested relationships are also possible, in other words a modulator can modulate a modulator, though there are limits on this, as explained below. The only thing that's definitely not allowed is a track modulating itself, either directly, or indirectly via a loop, as this would lead to infinite recursion. The user interface tries to prevent self-modulation, but if it occurs you'll get the error message "Modulation exceeded the maximum number of recursions." The maximum modulation depth is 32 levels, however only <a href="#Mute_modulation">mute modulation</a>, <a href="#Position_modulation">position modulation</a>, and <a href="#Offset_modulation">offset modulation</a> fully support nesting. The modulation types that fully support nesting can form chains, for example:
+<p>Nested relationships are also possible, in other words a modulator can modulate a modulator, though there are limits on this, as explained below. The only thing that's definitely not allowed is a track modulating itself, either directly, or indirectly via a loop, as this would lead to infinite recursion. The user interface tries to prevent self-modulation, but if it occurs you'll get the error message "Modulation exceeded the maximum number of recursions." The maximum modulation depth is 32 levels, however only <a href="#Mute_modulation">mute</a>, <a href="#Position_modulation">position</a>, and <a href="#Offset_modulation">offset</a> modulation fully support nesting. The modulation types that fully support nesting can form chains, for example:
 
 <p>mute modulator &rarr; position modulator &rarr; note modulator &rarr; note track
 
@@ -475,7 +476,7 @@
 <p><table border=1 cellpadding=2 cellspacing=0>
 <tr><th>Target track type</th><th>Supported modulation types</th></tr>
 <tr><td>Note</td><td>All except Tempo</td></tr>
-<tr><td>Key Aftertouch, Control, Patch, Channel Aftertouch, Wheel, Internal</td><td>Mute, Position, Velocity, Offset</td></tr>
+<tr><td>Key Aftertouch, Control, Patch, Channel Aftertouch, Wheel, Internal</td><td>Mute, Velocity, Position, Offset</td></tr>
 <tr><td>Tempo</td><td>Mute, Position, Tempo</td></tr>
 <tr><td>Modulator</td><td>Mute, Position, Offset; also Note but only if target is a Scale or Chord modulator</td></tr>
 </table>
@@ -506,7 +507,7 @@
 
 <p>Parts are edited using the <a href="#Parts_bar">Parts bar</a>. To create a new part, first <a href="#Track_Selection">select</a> its member tracks, and then use the Track menu's <a href="#Create_Group">Group</a> command. A new part initially has the same name as its first member track, but you can rename it.
 
-<p>A track can belong to at most one part. When you create a new part, if any of the selected tracks already belong to a part, a warning message is displayed, giving you the option to continue or cancel. If you continue, the offending tracks are removed from their previous part before being reassigned to the new one.
+<p>A track can belong to at most one part. When you create a new part, if any of the selected tracks already belong to a part, a warning <a href="#Group_Overlap">message</a> is displayed, giving you the option to continue or cancel. If you continue, the offending tracks are removed from their previous part before being reassigned to the new one.
 
 <p>To update an existing part, in other words to add or remove members, do as follows:
 
@@ -1403,13 +1404,13 @@
 
 <a name="Presets_context_menu"><h3>Context menu</h3></a>
 
-<p><table border=1 cellpadding=2 cellspacing=0>
+<p><table class="top-align-all" border=1 cellpadding=2 cellspacing=0>
 <tr><th>Item</th><th>Description</th><th>Selection</th></tr>
-<tr><td>Create</td><td>Creates a new preset from the current state of the <a href="#Track_Mutes">track mutes</a>, and appends it to the presets list.</td><td>N/A</td></tr>
-<tr><td>Apply</td><td>This command applies the selected preset, by muting and unmuting tracks as needed.</td><td>Single</td></tr>
-<tr><td>Delete</td><td>Deletes the selected presets.</td><td>Multiple</td></tr>
-<tr><td>Rename</td><td>Renames the selected preset.</td><td>Single</td></tr>
-<tr><td>Update</td><td>Updates the selected preset from the current state of the track mutes.</td><td>Single</td></tr>
+<tr><td><a name="PreCM_Create">Create</a></td><td>Creates a new preset from the current state of the <a href="#Track_Mutes">track mutes</a>, and appends it to the presets list.</td><td>N/A</td></tr>
+<tr><td><a name="PreCM_Apply">Apply</a></td><td>This command applies the selected preset, by muting and unmuting tracks as needed.</td><td>Single</td></tr>
+<tr><td><a name="PreCM_Delete">Delete</a></td><td>Deletes the selected presets.</td><td>Multiple</td></tr>
+<tr><td><a name="PreCM_Rename">Rename</a></td><td>Renames the selected preset.</td><td>Single</td></tr>
+<tr><td><a name="PreCM_Update">Update</a></td><td>Updates the selected preset from the current state of the track mutes.</td><td>Single</td></tr>
 </table>
 
 <a name="Parts_bar"><h2>Parts</h2></a>
@@ -1418,14 +1419,14 @@
 
 <a name="Parts_context_menu"><h3>Context menu</h3></a>
 
-<p><table border=1 cellpadding=2 cellspacing=0>
+<p><table class="top-align-all" border=1 cellpadding=2 cellspacing=0>
 <tr><th>Item</th><th>Description</th><th>Selection</th></tr>
-<tr><td>Create</td><td>Creates a new part from the selected tracks, and appends it to the parts list.</td><td>N/A</td></tr>
-<tr><td>Delete</td><td>Deletes the selected parts.</td><td>Multiple</td></tr>
-<tr><td>Rename</td><td>Renames the selected part.</td><td>Single</td></tr>
-<tr><td>Update</td><td>Updates the selected part from the selected tracks.</td><td>Single</td></tr>
-<tr><td>Tracks</td><td>Selects the tracks that belong to the selected parts.</td><td>Multiple</td></tr>
-<tr><td>Sort</td><td>Sorts the parts, by name or by track.</td><td>N/A</td></tr>
+<tr><td><a name="ParCM_Create">Create</a></td><td>Creates a new part from the selected tracks, and appends it to the parts list.</td><td>N/A</td></tr>
+<tr><td><a name="ParCM_Delete">Delete</a></td><td>Deletes the selected parts.</td><td>Multiple</td></tr>
+<tr><td><a name="ParCM_Rename">Rename</a></td><td>Renames the selected part.</td><td>Single</td></tr>
+<tr><td><a name="ParCM_Update">Update</a></td><td>Updates the selected part from the selected tracks.</td><td>Single</td></tr>
+<tr><td><a name="ParCM_Tracks">Tracks</a></td><td>Selects the tracks that belong to the selected parts.</td><td>Multiple</td></tr>
+<tr><td><a name="ParCM_Sort">Sort</a></td><td>Sorts the parts, by name or by track.</td><td>N/A</td></tr>
 </table>
 
 <a name="Modulations_bar"><h2>Modulations</h2></a>
@@ -1465,18 +1466,18 @@
 
 <a name="Modulations_context_menu"><h3>Context menu</h3></a>
 
-<p><table border=1 cellpadding=2 cellspacing=0>
+<p><table class="top-align-all" border=1 cellpadding=2 cellspacing=0>
 <tr><th>Item</th><th>Description</th></tr>
-<tr><td>Insert</td><td>Inserts a new modulator at the current position.</td></tr>
-<tr><td>Insert Group</td><td>Inserts a <a href="#Create_Modulation">group</a> of modulators at the current position.</td>
-<tr><td>Delete</td><td>Deletes the selected modulators.</td></tr>
-<tr><td>Cut</td><td>Deletes the selected modulators after copying them to the <a href="#Clipboards">clipboard</a>.</td></tr>
-<tr><td>Copy</td><td>Copies the selected modulators to the clipboard.</td></tr>
-<tr><td>Paste</td><td>Inserts the contents of the modulations clipboard at the current position.</td></tr>
-<tr><td>Select All</td><td>Selects all items in the modulations list.</td></tr>
-<tr><td>Show Differences</td><td>Toggles <a href="#Show_Differences">Show Differences</a> mode.</td></tr>
-<tr><td>Show Targets</td><td>Shows or hides the <a href="#Show_Targets">Targets</a> pane.</td></tr>
-<tr><td>Sort</td><td>Sorts the modulators by modulation type or by source track index.</td></tr>
+<tr><td><a name="ModCM_Insert">Insert</a></td><td>Inserts a new modulator at the current position.</td></tr>
+<tr><td><a name="ModCM_Insert_Group">Insert Group</a></td><td>Inserts a <a href="#Create_Modulation">group</a> of modulators at the current position.</td>
+<tr><td><a name="ModCM_Delete">Delete</a></td><td>Deletes the selected modulators.</td></tr>
+<tr><td><a name="ModCM_Cut">Cut</a></td><td>Deletes the selected modulators after copying them to the <a href="#Clipboards">clipboard</a>.</td></tr>
+<tr><td><a name="ModCM_Copy">Copy</a></td><td>Copies the selected modulators to the clipboard.</td></tr>
+<tr><td><a name="ModCM_Paste">Paste</a></td><td>Inserts the contents of the modulations clipboard at the current position.</td></tr>
+<tr><td><a name="ModCM_Select_All">Select All</a></td><td>Selects all items in the modulations list.</td></tr>
+<tr><td><a name="ModCM_Show_Differences">Show Differences</a></td><td>Toggles <a href="#Show_Differences">Show Differences</a> mode.</td></tr>
+<tr><td><a name="ModCM_Show_Targets">Show Targets</a></td><td>Shows or hides the <a href="#Show_Targets">Targets</a> pane.</td></tr>
+<tr><td><a name="ModCM_Sort">Sort</a></td><td>Sorts the modulators by modulation type or by source track index.</td></tr>
 </table>
 
 <a name="Show_Targets"><h3>Show Targets</h3></a>
@@ -1510,17 +1511,17 @@
 
 <a name="MIDI_IO_context_menu"><h3>Context menu</h3></a>
 
-<p><table border=1 cellpadding=2 cellspacing=0>
-<tr><td>Channel Filter</td><td>To show only a particular channel, select the corresponding submenu item, or select "All" to show messages from all channels.</td></tr>
-<tr><td>Message Filter</td><td>To show only a particular message type, select the corresponding submenu item, or select "All" to show all message types.</td></tr>
-<tr><td>System Messages</td><td>Check this item to enable the display of system messages.</td></tr>
-<tr><td>Reset Filters</td><td>Resets all filters to their default settings (show all channels and all messages, including system messages).</td></tr>
-<tr><td>Pause</td><td>Pauses and unpauses the display.</td></tr>
-<tr><td>Clear History</td><td>Removes all stored messages from the history.</td></tr>
-<tr><td>Export</td><td>Exports the current message history to a CSV file. All messages are exported, regardless of filtering.</td></tr>
-<tr><td>Note Names</td><td>Check this item to display note names instead of numbers.</td></tr>
-<tr><td>Controller Names</td><td>Check this item to display controller names instead of numbers.</td></tr>
-<tr><td>Reset Columns</td><td>This command resets the list column header to its default state.</td></tr>
+<p><table class="top-align-all" border=1 cellpadding=2 cellspacing=0>
+<tr><td><a name="MIOCM_Channel_Filter">Channel Filter</a></td><td>To show only a particular channel, select the corresponding submenu item, or select "All" to show messages from all channels.</td></tr>
+<tr><td><a name="MIOCM_Message_Filter">Message Filter</a></td><td>To show only a particular message type, select the corresponding submenu item, or select "All" to show all message types.</td></tr>
+<tr><td><a name="MIOCM_System_Messages">System Messages</a></td><td>Check this item to enable the display of system messages.</td></tr>
+<tr><td><a name="MIOCM_Reset_Filters">Reset Filters</a></td><td>Resets all filters to their default settings (show all channels and all messages, including system messages).</td></tr>
+<tr><td><a name="MIOCM_Pause">Pause</a></td><td>Pauses and unpauses the display.</td></tr>
+<tr><td><a name="MIOCM_Clear_History">Clear History</a></td><td>Removes all stored messages from the history.</td></tr>
+<tr><td><a name="MIOCM_Export">Export</a></td><td>Exports the current message history to a CSV file. All messages are exported, regardless of filtering.</td></tr>
+<tr><td><a name="MIOCM_Note_Names">Note Names</a></td><td>Check this item to display note names instead of numbers.</td></tr>
+<tr><td><a name="MIOCM_Controller_Names">Controller Names</a></td><td>Check this item to display controller names instead of numbers.</td></tr>
+<tr><td><a name="MIOCM_Reset_Columns">Reset Columns</a></td><td>This command resets the list column header to its default state.</td></tr>
 </table>
 
 <a name="MIDI_Output_bar"><h2>MIDI Output</h2></a>
@@ -1535,14 +1536,14 @@
 
 <a name="Piano_context_menu"><h3>Context menu</h3></a>
 
-<p><table border=1 cellpadding=2 cellspacing=0>
-<tr><td>Channel Filter</td><td>To only show notes for a particular MIDI channel, select the corresponding submenu item, or select "All" to show notes for all channels. You can also select "Multiple" to choose <a href="#Multiple_keyboards">multiple channels</a>.</td></tr>
-<tr><td>Output Channel</td><td>In this submenu, select the MIDI channel on which left-clicked piano keys should send the corresponding notes, or select "None" to disable this feature.</td></tr>
-<tr><td>Piano Size</td><td>To resize the keyboard, select a standard piano size from the submenu.</td></tr>
-<tr><td>Key Labels</td><td>Check this item to show labels on the piano keys that identify the corresponding MIDI notes.</td></tr>
-<tr><td>Rotate Labels</td><td>Check this item to rotate the key labels 90&deg; counterclockwise, so that they're vertical instead of horizontal. This may allow the labels to use a larger font. This option is only supported when the window is docked horizontally.</td></tr>
-<tr><td>Color Velocities</td><td>Check this item to color the piano keys according to the velocities of the output notes. The colors range spectrally from blue (softest) to red (loudest).</td></tr>
-<tr><td>Insert Track</td><td>This command inserts a track for the selected note. Position the cursor over the desired note on the piano keyboard before using this command. The new track's <a href="#Track_Note">note</a> property will be set appropriately.</td></tr>
+<p><table class="top-align-all" border=1 cellpadding=2 cellspacing=0>
+<tr><td><a name="PiaCM_Channel_Filter">Channel Filter</a></td><td>To only show notes for a particular MIDI channel, select the corresponding submenu item, or select "All" to show notes for all channels. You can also select "Multiple" to choose <a href="#Multiple_keyboards">multiple channels</a>.</td></tr>
+<tr><td><a name="PiaCM_Output_Channel">Output Channel</a></td><td>In this submenu, select the MIDI channel on which left-clicked piano keys should send the corresponding notes, or select "None" to disable this feature.</td></tr>
+<tr><td><a name="PiaCM_Piano_Size">Piano Size</a></td><td>To resize the keyboard, select a standard piano size from the submenu.</td></tr>
+<tr><td><a name="PiaCM_Key_Labels">Key Labels</a></td><td>Check this item to show labels on the piano keys that identify the corresponding MIDI notes.</td></tr>
+<tr><td><a name="PiaCM_Rotate_Labels">Rotate Labels</a></td><td>Check this item to rotate the key labels 90&deg; counterclockwise, so that they're vertical instead of horizontal. This may allow the labels to use a larger font. This option is only supported when the window is docked horizontally.</td></tr>
+<tr><td><a name="PiaCM_Color_Velocities">Color Velocities</a></td><td>Check this item to color the piano keys according to the velocities of the output notes. The colors range spectrally from blue (softest) to red (loudest).</td></tr>
+<tr><td><a name="PiaCM_Insert_Track">Insert Track</a></td><td>This command inserts a track for the selected note. Position the cursor over the desired note on the piano keyboard before using this command. The new track's <a href="#Track_Note">note</a> property will be set appropriately.</td></tr>
 </table>
 
 <a name="Multiple_keyboards"><h3>Multiple keyboards</h3></a>
@@ -1576,19 +1577,19 @@
 
 <a name="Graph_context_menu"><h3>Context menu</h3></a>
 
-<p><table border=1 cellpadding=2 cellspacing=0>
-<tr><td>Scope</td><td>Use this submenu to select the scope of the graph. Scopes are explained above. For scopes other than All, the modulation network is crawled by starting from the selected tracks and traversing their modulators, targets, or both. The traversal can be limited to a specific distance via the Depth option.</td></tr>
-<tr><td>Depth</td><td>Use this submenu to limit the recursion depth of the graph to a specific number of levels. To allow unlimited recursion depth, select Maximum. This option lets you simplify the graph by only including modulations that are closely connected to the selected tracks. It has no effect if the Scope is All.</td></tr>
-<tr><td>Layout</td><td>Use this submenu to select a Graphviz layout engine. The dot layout engine draws a hierarchical graph, which is often the most useful way to visualize a modulation network. The other layout engines draw various types of non-hierarchical graphs.  For more information on layouts, see the <a href="http://graphviz.org/documentation/">Graphviz documentation</a>.</td></tr>
-<tr><td>Filter</td><td>Use this submenu to filter the graph by modulation type. To show all types, select All. To show only a single type, select its name. To show multiple types, select Multiple, check the desired list items in the resulting dialog, and press OK. By default, all types are shown. The filter is applied after the modulation network has been crawled.</td></tr>
-<tr><td>Channel</td><td>Use this submenu to select which MIDI channels are shown. To show all channels, select All. To show only a single channel, select its number. To show multiple channels, select Multiple, check the desired list items in the <a href="#Multiple_keyboards">Select Channels dialog</a>, and press OK. By default, all channels are shown. The channel selection is applied after the modulation network has been crawled. Tracks with a <a href="#Track_types">track type</a> of Modulator are only included if they directly or indirectly modulate a non-Modulator track that matches the channel selection.</td></tr>
-<tr><td>Zoom</td><td>Use this submenu to zoom the graph in or out, or reset zoom to its default value. The shortcuts are <span class="key">Ctrl++</span> to zoom in, <span class="key">Ctrl+-</span> to zoom out, and <span class="key">Ctrl+0</span> to reset the zoom. To zoom in/out to/from the cursor position, spin the mouse wheel while pressing the <span class="key">Ctrl</span> key.</td></tr>
-<tr><td>Highlight</td><td>This item enables or disables highlighting of the selected tracks in the graph. When this option is enabled, the selected tracks are indicated by drawing the corresponding graph nodes with a different background color.</td></tr>
-<tr><td>Labels</td><td>This item enables or disables edge labels. When this option is enabled, a label appears next to every connecting line in the graph, identifying the corresponding modulation type. This is only recommended for simple graphs, because otherwise the graph is hard to read.</td></tr>
-<tr><td>Legend</td><td>This item enables or disables showing a legend that maps the <a href="#Graph_edge_colors">edge colors</a> in use to their corresponding modulation types.</td></tr>
-<tr><td>Muted</td><td>This item determines whether the graph includes <a href="#Track_Mutes">muted tracks</a>. If this item is checked (the default), muted tracks are included, and the graph is unaffected by muting or unmuting tracks. Uncheck this item to exclude muted tracks. Excluding muted tracks can simplify the graph, but the graph also changes more often, because it updates whenever track mutes change. To match the <a href="#Modulations_bar">Modulations bar</a>, check this item; to match what you're hearing, uncheck it.</td></tr>
-<tr><td>Save As</td><td>This item saves the current graph to a file. The default output format is SVG, which is vector-based and scalable. Other supported formats include PNG, BMP, and PDF. The command displays a file dialog, which lets you specify the name and location of the output file. To change the output format, use the "Save as type" drop list near the bottom of the file dialog. The command also displays an Image Export dialog, which lets you specify the output image size. If "Same size as window" is selected, the output image will have the same size as the graph window. To specify a different size, select "Custom size" and enter the desired width and height in pixels.</td></tr>
-<tr><td>Reload</td><td>This item redraws the graph.</td></tr>
+<p><table class="top-align-all" border=1 cellpadding=2 cellspacing=0>
+<tr><td><a name="GraCM_Scope">Scope</a></td><td>Use this submenu to select the scope of the graph. Scopes are explained above. For scopes other than All, the modulation network is crawled by starting from the selected tracks and traversing their modulators, targets, or both. The traversal can be limited to a specific distance via the Depth option.</td></tr>
+<tr><td><a name="GraCM_Depth">Depth</a></td><td>Use this submenu to limit the recursion depth of the graph to a specific number of levels. To allow unlimited recursion depth, select Maximum. This option lets you simplify the graph by only including modulations that are closely connected to the selected tracks. It has no effect if the Scope is All.</td></tr>
+<tr><td><a name="GraCM_Layout">Layout</a></td><td>Use this submenu to select a Graphviz layout engine. The dot layout engine draws a hierarchical graph, which is often the most useful way to visualize a modulation network. The other layout engines draw various types of non-hierarchical graphs.  For more information on layouts, see the <a href="http://graphviz.org/documentation/">Graphviz documentation</a>.</td></tr>
+<tr><td><a name="GraCM_Filter">Filter</a></td><td>Use this submenu to filter the graph by <a href="#Modulation_types">modulation type</a>. To show all types, select All. To show only a single type, select its name. To show multiple types, select Multiple, check the desired list items in the resulting dialog, and press OK. By default, all types are shown. The filter is applied after the modulation network has been crawled.</td></tr>
+<tr><td><a name="GraCM_Channel">Channel</a></td><td>Use this submenu to select which MIDI channels are shown. To show all channels, select All. To show only a single channel, select its number. To show multiple channels, select Multiple, check the desired list items in the <a href="#Multiple_keyboards">Select Channels dialog</a>, and press OK. By default, all channels are shown. The channel selection is applied after the modulation network has been crawled. Tracks with a <a href="#Track_types">track type</a> of Modulator are only included if they directly or indirectly modulate a non-Modulator track that matches the channel selection.</td></tr>
+<tr><td><a name="GraCM_Zoom">Zoom</a></td><td>Use this submenu to zoom the graph in or out, or reset zoom to its default value. The shortcuts are <span class="key">Ctrl++</span> to zoom in, <span class="key">Ctrl+-</span> to zoom out, and <span class="key">Ctrl+0</span> to reset the zoom. To zoom in/out to/from the cursor position, spin the mouse wheel while pressing the <span class="key">Ctrl</span> key.</td></tr>
+<tr><td><a name="GraCM_Highlight">Highlight</a></td><td>This item enables or disables highlighting of the selected tracks in the graph. When this option is enabled, the selected tracks are indicated by drawing the corresponding graph nodes with a different background color.</td></tr>
+<tr><td><a name="GraCM_Labels">Labels</a></td><td>This item enables or disables edge labels. When this option is enabled, a label appears next to every connecting line in the graph, identifying the corresponding modulation type. This is only recommended for simple graphs, because otherwise the graph is hard to read.</td></tr>
+<tr><td><a name="GraCM_Legend">Legend</a></td><td>This item enables or disables showing a legend that maps the <a href="#Graph_edge_colors">edge colors</a> in use to their corresponding modulation types.</td></tr>
+<tr><td><a name="GraCM_Muted">Muted</a></td><td>This item determines whether the graph includes <a href="#Track_Mutes">muted tracks</a>. If this item is checked (the default), muted tracks are included, and the graph is unaffected by muting or unmuting tracks. Uncheck this item to exclude muted tracks. Excluding muted tracks can simplify the graph, but the graph also changes more often, because it updates whenever track mutes change. To match the <a href="#Modulations_bar">Modulations bar</a>, check this item; to match what you're hearing, uncheck it.</td></tr>
+<tr><td><a name="GraCM_Save_As">Save As</a></td><td>This item saves the current graph to a file. The default output format is SVG, which is vector-based and scalable. Other supported formats include PNG, BMP, and PDF. The command displays a file dialog, which lets you specify the name and location of the output file. To change the output format, use the "Save as type" drop list near the bottom of the file dialog. The command also displays an Image Export dialog, which lets you specify the output image size. If "Same size as window" is selected, the output image will have the same size as the graph window. To specify a different size, select "Custom size" and enter the desired width and height in pixels.</td></tr>
+<tr><td><a name="GraCM_Reload">Reload</a></td><td>This item redraws the graph.</td></tr>
 </table>
 
 <a name="Graph_edge_colors"><h3>Graph edge colors</h3></a>
@@ -1619,6 +1620,8 @@
 
 <p>Multiple tracks having the same period are coalesced into a single orbit because they all share the same phase. If all of the tracks have the same period, only one orbit is shown. The diagram makes it easier to visualize <a href="#Convergences">convergences</a>.  When two or more planets are shown at zero degrees (noon), the corresponding periods converge. All periods converge at the start of the first beat of the first measure. Subsequent convergences may be located using <a href="#Time_To_Repeat">Time to Repeat</a>, the <a href="#Convergences_Calculator">Convergences calculator</a>, or the <a href="#Next_Convergence">Next Convergence</a> and <a href="#Previous_Convergence">Previous Convergence</a> commands.
 
+<p>The diagram indicates track <a href="#Track_Mutes">muting</a>. A planet is drawn in red if <em>all</em> tracks having the corresponding length are muted. It's also possible to <a href="#PhaCM_Exclude_Muted">exclude muted</a> tracks from the diagram, but doing so has <a href="#phase_excluding_muted_tracks">side effects</a>.
+
 <p>The diagram also indicates <a href="#Track_Selection">track selection</a> if any. Since each orbit can represent multiple tracks, the orbit is highlighted if any of the tracks it represents is selected. It's also possible to select tracks by left-clicking within the diagram, as explained below:
 
 <ul>
@@ -1642,18 +1645,29 @@
 
 <a name="Phase_bar_context_menu"><h3>Context menu</h3></a>
 
-<p><table border=1 cellpadding=2 cellspacing=0>
+<p><table class="top-align-all" border=1 cellpadding=2 cellspacing=0>
 <tr><th>Item</th><th>Description</th></tr>
-<tr><td>Export Video</td><td>Exports video of the animated diagram as an image sequence; see <a href="#Exporting_phase_video">above</a>.</td></tr>
-<tr><td>Circular Orbits</td><td>If checked, the orbits are circular, otherwise the orbits are elliptical with the same aspect ratio as the window.</td></tr>
-<tr><td>3D Planets</td><td>If checked, the planets are drawn in 3D instead of 2D.</td></tr>
-<tr><td>Night Sky</td><td>If checked, the background is dark instead of light.</td></tr>
-<tr><td>Crosshairs</td><td>If checked, the diagram includes crosshairs.</td></tr>
-<tr><td>Periods</td><td>If checked, the diagram includes labels that specify each orbit's <a href="#Period">period</a>. The periods are displayed in <a href="#Ticks">ticks</a> by default, but you can optionally convert them to another unit via division; see Period Unit below. Showing labels increases overhead.</td></tr>
-<tr><td>Convergences</td><td>If checked, the diagram indicates <a href="#Convergences">convergences</a> slightly before and after they occur. The participating orbits are increasingly highlighted as the convergence approaches, and gradually return to normal as the convergence recedes. To specify the minimum number of orbits that must participate in a convergence, use the <a href="#Convergence_Size">Convergence Size</a> options on the Transport menu. To skip lesser convergences, increase the size. If orbits are selected, only those orbits participate in convergences.</td></tr>
-<tr><td>Full Screen</td><td>Makes the Phase bar enter full screen mode, or if it's already full screen, restores it to its previous size and position. In full screen mode, the diagram is shown without borders and fills the entire monitor. To make the bar fill a secondary monitor, drag the bar onto that monitor before making it full-screen. The shortcut key to enter or exit full screen mode is <span class="key">Ctrl+F11</span>. You can also exit full screen mode by pressing the <span class="key">Escape</span> key. To use either key, you may need to give the Phase bar the input focus first, by left-clicking the diagram's background.</td></tr>
-<tr><td>Period Unit</td><td>This command lets you convert the period labels to a unit other than ticks, via division. It's only meaningful if you include period labels on the graph, by checking the Periods option as explained above. The command displays the Period Unit dialog; enter the desired unit in ticks, and click OK. All periods are divided by the specified unit before being displayed. For example, if the <a href="#Timebase">timebase</a> is 120, specifying 30 will cause periods to be displayed in sixteenth notes. To revert to displaying periods in ticks, repeat this command and set the unit to zero.</td></tr>
+<tr><td><a name="PhaCM_Export_Video">Export Video</a></td><td>Exports video of the animated diagram as an image sequence; see <a href="#Exporting_phase_video">above</a>.</td></tr>
+<tr><td><a name="PhaCM_Circular_Orbits">Circular Orbits</a></td><td>If checked, the orbits are circular, otherwise the orbits are elliptical with the same aspect ratio as the window.</td></tr>
+<tr><td><a name="PhaCM_3D_Planets">3D Planets</a></td><td>If checked, the planets are drawn in 3D instead of 2D.</td></tr>
+<tr><td><a name="PhaCM_Night_Sky">Night Sky</a></td><td>If checked, the background is dark instead of light.</td></tr>
+<tr><td><a name="PhaCM_Crosshairs">Crosshairs</a></td><td>If checked, the diagram includes crosshairs.</td></tr>
+<tr><td><a name="PhaCM_Periods">Periods</a></td><td>If checked, the diagram includes labels that specify each orbit's <a href="#Period">period</a>. The periods are displayed in <a href="#Ticks">ticks</a> by default, but you can optionally convert them to another unit via division; see Period Unit below. Showing labels increases overhead.</td></tr>
+<tr><td><a name="PhaCM_Convergences">Convergences</a></td><td>If checked, the diagram indicates <a href="#Convergences">convergences</a> slightly before and after they occur. The participating orbits are increasingly highlighted as the convergence approaches, and gradually return to normal as the convergence recedes. To specify the minimum number of orbits that must participate in a convergence, use the <a href="#Convergence_Size">Convergence Size</a> options on the Transport menu. To skip lesser convergences, increase the size. If orbits are selected, only those orbits participate in convergences.</td></tr>
+<tr><td><a name="PhaCM_Exclude_Muted">Exclude Muted</a></td><td>If checked, the diagram excludes <a href="#Track_Mutes">muted</a> tracks. This potentially simplifies the diagram. An orbit is only omitted if <em>all</em> tracks having the corresponding length are muted. Excluding muted tracks may conflict with showing convergences, and also affects the <a href="#Next_Convergence">convergence commands</a>, as explained <a href="#phase_excluding_muted_tracks">below</a>.</td></tr>
+<tr><td><a name="PhaCM_Full_Screen">Full Screen</a></td><td>Makes the Phase bar enter full screen mode, or if it's already full screen, restores it to its previous size and position. In full screen mode, the diagram is shown without borders and fills the entire monitor. To make the bar fill a secondary monitor, drag the bar onto that monitor before making it full-screen. The shortcut key to enter or exit full screen mode is <span class="key">Ctrl+F11</span>. You can also exit full screen mode by pressing the <span class="key">Escape</span> key. To use either key, you may need to give the Phase bar the input focus first, by left-clicking the diagram's background.</td></tr>
+<tr><td><a name="PhaCM_Period_Unit">Period Unit</a></td><td>This command lets you convert the period labels to a unit other than ticks, via division. It's only meaningful if you include period labels on the graph, by checking the Periods option as explained above. The command displays the Period Unit dialog; enter the desired unit in ticks, and click OK. All periods are divided by the specified unit before being displayed. For example, if the <a href="#Timebase">timebase</a> is 120, specifying 30 will cause periods to be displayed in sixteenth notes. To revert to displaying periods in ticks, repeat this command and set the unit to zero.</td></tr>
 </table>
+
+<a name="phase_excluding_muted_tracks"><h3>Excluding muted tracks</h3></a>
+
+<p>When many different loop lengths are used, the phase diagram can have an excessive number of orbits, making it hard to read. If a significant portion of the tracks are <a href="#Track_Mutes">muted</a>, the diagram can be simplified by excluding muted tracks. To do this, check <a href="#PhaCM_Exclude_Muted">Exclude Muted</a> in the phase bar's <a href="#Phase_bar_context_menu">context menu</a>. Normally, if <em>all</em> tracks having a given length are muted, the corresponding planet is drawn in red, but when Exclude Muted is checked, that planet and its orbit are omitted from the diagram. Excluding muted tracks has the following side effects:
+
+<ul>
+<li>The <a href="#Next_Convergence">convergence commands</a> only consider unmuted tracks, and if all tracks are muted, these commands do nothing.
+<li>The convergence commands can behave unexpectedly in <a href="#Song_View">Song View</a>, because in that view, which tracks are muted depends on the current <a href="#Song_position">song position</a>. The nearest convergence is calculated for whichever tracks are unmuted when the command occurs. Depending on the <a href="#Dubs">dubs</a>, moving to the convergence's position may mute tracks that participated in the convergence, in which case the corresponding orbits may not be <a href="#PhaCM_Convergences">highlighted</a>, or may disappear from the phase diagram entirely.
+<li>When iterating through convergences in Song View, if you reach a position at which all tracks are muted, the iteration halts. This is particularly likely at the end of the song. To get unstuck, <a href="#Navigating_within_a_song">navigate</a> to a position where at least one track is unmuted.
+</ul>
 
 <a name="Step_Values_bar"><h2>Step Values</h2></a>
 
@@ -1671,17 +1685,17 @@
 
 <a name="Step_values_context_menu"><h3>Context menu</h3></a>
 
-<p><table border=1 cellpadding=2 cellspacing=0>
+<p><table class="top-align-all" border=1 cellpadding=2 cellspacing=0>
 <tr><th>Item</th><th>Description</th></tr>
-<tr><td>Format</td><td>This submenu lets you select a <a href="#Step_values_display_formats">display format</a>.</td></tr>
-<tr><td>Cut</td><td>Deletes the selected steps after copying them to the <a href="#Clipboards">clipboard</a>.</td></tr>
-<tr><td>Copy</td><td>Copies the selected steps to the clipboard.</td></tr>
-<tr><td>Paste</td><td>Inserts the contents of the steps clipboard at the current position.</td></tr>
-<tr><td>Insert</td><td>Inserts a new step.</td></tr>
-<tr><td>Delete</td><td>Deletes the selected steps.</td></tr>
-<tr><td>Select All</td><td>Selects all steps.</td></tr>
-<tr><td>Export</td><td>Exports the steps as text to the system clipboard.</td></tr>
-<tr><td>Options</td><td>Configures the export. You can choose Columns = Steps versus Columns = Tracks, and Comma Delimited (CSV) versus Tab Delimited.</td></tr>
+<tr><td><a name="StVCM_Format">Format</a></td><td>This submenu lets you select a <a href="#Step_values_display_formats">display format</a>.</td></tr>
+<tr><td><a name="StVCM_Cut">Cut</a></td><td>Deletes the selected steps after copying them to the <a href="#Clipboards">clipboard</a>.</td></tr>
+<tr><td><a name="StVCM_Copy">Copy</a></td><td>Copies the selected steps to the clipboard.</td></tr>
+<tr><td><a name="StVCM_Paste">Paste</a></td><td>Inserts the contents of the steps clipboard at the current position.</td></tr>
+<tr><td><a name="StVCM_Insert">Insert</a></td><td>Inserts a new step.</td></tr>
+<tr><td><a name="StVCM_Delete">Delete</a></td><td>Deletes the selected steps.</td></tr>
+<tr><td><a name="StVCM_Select_All">Select All</a></td><td>Selects all steps.</td></tr>
+<tr><td><a name="StVCM_Export">Export</a></td><td>Exports the steps as text to the system clipboard.</td></tr>
+<tr><td><a name="StVCM_Options">Options</a></td><td>Configures the export. You can choose Columns = Steps versus Columns = Tracks, and Comma Delimited (CSV) versus Tab Delimited.</td></tr>
 </table>
 
 <a name="Mapping_bar"><h2>Mapping</h2></a>
@@ -1752,15 +1766,15 @@
 
 <a name="Mapping_context_menu"><h3>Context menu</h3></a>
 
-<p><table border=1 cellpadding=2 cellspacing=0>
-<tr><td>Insert</td><td>Inserts a new mapping at the current position</td></tr>
-<tr><td>Delete</td><td>Deletes the selected mappings</td></tr>
-<tr><td>Cut</td><td>Deletes the selected mappings after copying them to the <a href="#Clipboards">clipboard</a></td></tr>
-<tr><td>Copy</td><td>Copies the selected mappings to the clipboard</td></tr>
-<tr><td>Paste</td><td>Inserts the contents of the mapping clipboard at the current position</td></tr>
-<tr><td>Select All</td><td>Selects all mappings</td></tr>
-<tr><td>Learn</td><td>Toggles MIDI Learn mode</td></tr>
-<tr><td>Map Tracks</td><td>Creates mappings for the selected <a href="#Tracks">tracks</a></td></tr>
+<p><table class="top-align-all" border=1 cellpadding=2 cellspacing=0>
+<tr><td><a name="MapCM_Insert">Insert</a></td><td>Inserts a new mapping at the current position</td></tr>
+<tr><td><a name="MapCM_Delete">Delete</a></td><td>Deletes the selected mappings</td></tr>
+<tr><td><a name="MapCM_Cut">Cut</a></td><td>Deletes the selected mappings after copying them to the <a href="#Clipboards">clipboard</a></td></tr>
+<tr><td><a name="MapCM_Copy">Copy</a></td><td>Copies the selected mappings to the clipboard</td></tr>
+<tr><td><a name="MapCM_Paste">Paste</a></td><td>Inserts the contents of the mapping clipboard at the current position</td></tr>
+<tr><td><a name="MapCM_Select_All">Select All</a></td><td>Selects all mappings</td></tr>
+<tr><td><a name="MapCM_Learn">Learn</a></td><td>Toggles MIDI Learn mode</td></tr>
+<tr><td><a name="MapCM_Map_Tracks">Map Tracks</a></td><td>Creates mappings for the selected <a href="#Tracks">tracks</a></td></tr>
 </table>
 
 <a name="Tempo_mapping"><h3>Tempo mapping</h3></a>
@@ -1881,6 +1895,19 @@
 <tr align=right><td>&minus;360</td><td>&minus;2:000</td><td>0:1:000</td><td>0:2:000</td></tr>
 <tr align=right><td>&minus;480</td><td>&minus;3:000</td><td>&minus;1:3:000</td><td>0:1:000</td></tr>
 </table>
+
+<a name="Navigating_within_a_song"><h3>Navigating within a song</h3></a>
+
+<p>To move the <a href="#Song_position">song position</a> to a specific location, use one of these methods:
+
+<ul>
+<li>In the <a href="#Track_Grid">track grid</a> or <a href="#Song_Grid">song grid</a>, left-click the desired location in the ruler at the top of the view.
+<li>To move to the <a href="#Start_Position">start position</a>, use the Transport menu's <a href="#Rewind">Rewind</a> command.
+<li>To specify the desired location numerically, use the Transport menu's <a href="#Go_To_Position">Go To Position</a> command.
+<li>To move to the nearest <a href="#Convergences">convergence</a>, use the <a href="#Next_Convergence">Next Convergence</a> and <a href="#Previous_Convergence">Previous Convergence</a> commands on the Transport menu, or their keyboard shortcuts: <span class="key">Alt+Right</span> for next convergence, or <span class="key">Alt+Left</span> for previous convergence.
+<li>In the <a href="#Step_Values_bar">Step Values bar</a>, left-click a step value to move to the corresponding location.
+<li>In <a href="#Song_View">Song view</a> only, use <span class="key">Shift+Right</span> to move to the next <a href="#Dubs">dub</a>, or <span class="key">Shift+Left</span> to move to the previous dub.
+</ul>
 
 <a name="Key_Signature"><h2>Key Signature</h2></a>
 
@@ -2506,7 +2533,7 @@
 
 <a name="Velocity"><h3>Velocity</h3></a>
 
-<p>This command changes the velocities of the selected <a href="#Tracks">tracks</a> or <a href="#Steps">steps</a>. It has three functions: Offset, Scale and Replace. If a <a href="#Step_Selection">step selection</a> exists, it takes priority, and in this case only the selected steps are affected. Otherwise the command operates on the <a href="#Track_Selection">selected tracks</a>. The command supports all <a href="#Track_types">track types</a>, even though they interpret step values differently. For <a href="#Note_tracks">note tracks</a>, only notes that start within the step selection are affected. For all functions, the resulting values are <a href="#Clipping">clipped</a> so that they can't exceed the permissible range. If clipping is likely, a "Clipping may occur" warning message is displayed, giving you the opportunity to cancel or continue. The clipping check accounts for all velocity offsets including <a href="#Velocity_modulation">velocity modulation</a>.
+<p>This command changes the velocities of the selected <a href="#Tracks">tracks</a> or <a href="#Steps">steps</a>. It has three functions: Offset, Scale and Replace. If a <a href="#Step_Selection">step selection</a> exists, it takes priority, and in this case only the selected steps are affected. Otherwise the command operates on the <a href="#Track_Selection">selected tracks</a>. The command supports all <a href="#Track_types">track types</a>, even though they interpret step values differently. For <a href="#Note_tracks">note tracks</a>, only notes that start within the step selection are affected. For all functions, the resulting values are <a href="#Clipping">clipped</a> so that they can't exceed the permissible range. If clipping is likely, a "Clipping may occur" warning <a href="#Clip_Warning">message</a> is displayed, giving you the opportunity to cancel or continue. The clipping check accounts for all velocity offsets including <a href="#Velocity_modulation">velocity modulation</a>.
 
 <a name="Offsetting_velocities"><h4>Offset</h4></a>
 
@@ -2579,7 +2606,7 @@
 
 <p>This command groups the <a href="#Track_Selection">selected tracks</a> into a new <a href="#Parts">part</a>. The new part is named after its first member track, and appears in the <a href="#Parts_bar">Parts bar</a>.
 
-<p>If any of the selected tracks already belong to a part, a warning message is displayed, giving you the option to continue or cancel. If you continue, the offending tracks are removed from their previous part before being reassigned to the new one.
+<p>If any of the selected tracks already belong to a part, a warning <a href="#Group_Overlap">message</a> is displayed, giving you the option to continue or cancel. If you continue, the offending tracks are removed from their previous part before being reassigned to the new one.
 
 <a name="Create_Preset"><h3>Preset</h3></a>
 
@@ -2634,11 +2661,15 @@
 
 <a name="Next_Convergence"><h3>Next Convergence</h3></a>
 
-<p>This command goes to the next <a href="#Convergences">convergence</a>. If a <a href="#Track_Selection">track selection</a> exists, the convergence is calculated for the selected tracks only, otherwise it's calculated for all tracks. To specify a threshold of significance below which convergences are skipped, use the <a href="#Convergence_Size">Convergence Size</a> submenu.
+<p>This command goes to the next <a href="#Convergences">convergence</a>. If a <a href="#Track_Selection">track selection</a> exists, the convergence is calculated for the selected tracks only, otherwise it's calculated for all tracks. To specify a threshold of significance below which convergences are skipped, use the <a href="#Convergence_Size">Convergence Size</a> submenu. To go backwards, use the <a href="#Previous_Convergence">Previous Convergence</a> command.
+
+<p>Note that this command is affected by <a href="#phase_excluding_muted_tracks">excluding muted tracks</a> from the Phase bar.
 
 <a name="Previous_Convergence"><h3>Previous Convergence</h3></a>
 
 <p>This command goes to the previous <a href="#Convergences">convergence</a>. For more information, see <a href="#Next_Convergence">Next Convergence</a>.
+
+<p>Note that this command is affected by <a href="#phase_excluding_muted_tracks">excluding muted tracks</a> from the Phase bar.
 
 <a name="Convergence_Size"><h3>Convergence Size</h3></a>
 
