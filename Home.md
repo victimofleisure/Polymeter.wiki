@@ -1161,6 +1161,8 @@
 
 <p>A step selection may be entirely within one track, or may span multiple tracks, in other words it can be one-dimensional or two-dimensional. A multi-track step selection is created using a diagonal motion: right-click one of its corners, and then while keeping the right mouse button pressed, move the pointer to the diagonally opposite corner, and then release the right mouse button.
 
+<p>An existing selection can be extended or trimmed. While holding down the <span class="key">Shift</span> key, right-click the step that should be the new corner or edge of the selection. If that step is within the selection, the selection is trimmed, otherwise it's extended. This feature is useful for precisely selecting a large area: First do a rough cut by drag selecting while zoomed out, and then refine it by zooming into the selection's borders and extending or trimming them as needed.
+
 <p>Some commands only accept a <em>rectangular</em> step selection. A multi-track step selection is rectangular if all of its rows contain the same number of steps. This isn't necessarily the case if the tracks involved have different lengths, particularly if you select near the end of such tracks. If the step selection isn't rectangular, and you try to execute a command that requires it to be rectangular, you'll get the error message "Invalid step selection." For example, the <a href="#Standard_editing_commands">standard editing commands</a> only accept a rectangular step selection.
 
 <p>Some commands can operate on either a <a href="#Track_Selection">track selection</a> or a step selection. For such commands, if a step selection exists, it has priority over the track selection, meaning the track selection is ignored in that case. This can potentially cause confusion, particularly if the steps area is scrolled so that the step selection is no longer visible.
@@ -2081,7 +2083,7 @@
 
 <a name="Input_Quantization"><h3>Input Quantization</h3></a>
 
-<p>This is the quantization for converting MIDI input to steps. It's used when <a href="#Import">importing</a> a MIDI file, and also by the <a href="#Record_Tracks">Record Tracks</a> command.
+<p>This is the quantization for converting MIDI input to steps. It's used when <a href="#Import">importing</a> a MIDI file, and also by the <a href="#Record_Tracks">Record Tracks</a> command. It can be set to none, in which case the input is converted to the finest resolution available in the current <a href="#Timebase">timebase</a>, which is a <a href="#Track_Quant">Quant</a> of one tick.
 
 <a name="Record_Input"><h3>Record Input</h3></a>
 
@@ -2629,6 +2631,8 @@
 
 <p>At least one track must be selected in the <a href="#Track_View">track view</a> for this command to be enabled, because the track selection determines which tracks will be modulated. The command displays a dialog, allowing you to select one or more source tracks and pick a modulation type. Press OK to create the modulations. For help with selecting multiple items, see <a href="#List_controls">list controls</a>. It's recommended to keep the modulations bar visible while using this command so that you can see its effects. This command is also accessible via the <span class="cmd">Insert Group</span> item on the modulations bar's <a href="#Modulations_context_menu">context menu</a>.
 
+<p>You also have the option to sequentially distribute one source to each selected track. To do this, check the Modulation dialog's Distribute option. This is particularly useful when creating <a href="#Index_modulation">index modulation</a> for a chord. Instead of assigning a different index modulator to each chord voice one by one, you can assign them all at once. For example if tracks 1, 2, 3 are selected, and sources 4, 5, 6 are distributed to them, after the command, 4 modulates 1, 5 modulates 2, and 6 modulates 3. Note that if Distribute is checked, the number of source tracks must match the number of selected tracks, otherwise an error message is displayed.
+
 <a name="Sort"><h3>Sort</h3></a>
 
 <p>This command sorts the <a href="#Track_Selection">selected tracks</a>, or all tracks if none are selected. The command displays a dialog which allows you to specify up to three sort levels. Each sort level consists of a <a href="#Track_properties">track property</a> and a direction (ascending or descending). To disable a sort level, set its property to none.
@@ -3040,6 +3044,7 @@
 <tr><th>Error</th><th>Message</th><th>Comment</th></tr>
 <tr><td><a name="Bad_Format">Bad Format</a></td><td>'[path]' has an invalid format.</td><td>The most likely causes are opening a file that isn't a Polymeter document, or opening a damaged document. This error also occurs if you inadvertently convert a Polymeter document to Unicode, for example by editing it with a text editor. Try comparing the problematic document to one that opens correctly, using a file comparison utility.</td></tr>
 <tr><td><a name="Bad_Step_Selection">Bad Step Selection</a></td><td>Invalid step selection.</td><td>This occurs if the <a href="#Step_Selection">step selection</a> isn't <em>rectangular</em>, and the attempted edit requires a rectangular selection. A rectangular selection includes the same number of <a href="#Steps">steps</a> in each of its rows. Non-rectangular selections can occur when selecting steps within multiple tracks that have different <a href="#Track_Length">lengths</a>, and especially when selecting near the end of a track.</td></tr>
+<tr><td><a name="Cant_Distribute">Can't Distribute</a></td><td>Can't distribute unless source count matches target count.</td><td>This can occur when Distribute is checked in the <a href="#Create_Modulation">Modulation</a> dialog. Make sure you've selected one source track for each selected target track.</td></tr>
 <tr><td><a name="Cant_Truncate_Recording">Can't Truncate Recording</a></td><td>Can't set song length shorter than the recording.</td><td>This can occur when attempting to shorten the song via the <a href="#Song_Length">Song Length</a> property.  It occurs because the song contains one or more <a href="#Dubs">dubs</a> after the specified length. Delete all such dubs and then try setting the song length again.</td></tr>
 <tr><td><a name="Clip_Warning">Clip Warning</a></td><td>Clipping may occur.</td><td>This occurs when a <a href="#Velocity">Velocity</a> command would cause one or more steps to exceed the <a href="#Unsigned_versus_signed_steps">valid range</a> of a step. It also occurs if a <a href="#Transpose">Transpose</a> command would cause one or more tracks to exceed the range of a MIDI note. If you proceed despite the warning, the offending values are <a href="#Clipping">clipped</a>.</td></tr>
 <tr><td><a name="Convergence_Out_of_Range">Convergence Out of Range</a></td><td>Convergence is out of range.</td><td>This occurs with the <a href="#Next_Convergence">Next Convergence</a> and <a href="#Previous_Convergence">Previous Convergence</a> commands, if the next or previous convergence would exceed the range of a position in <a href="#Ticks">ticks</a>, which is +/&minus; 2.147 billion, the range of a 32-bit integer. It's likely to occur if the convergence is calculated for many loops with different relatively prime lengths, and the <a href="#Convergence_Size">Convergence Size</a> is set to a large number or All. Try lowering the convergence size.</td></tr>
@@ -3175,3 +3180,4 @@
 <tr><td>Ctrl+Tab</td><td>Next Document</td><td>Activate the next MDI child window</td></tr>
 <tr><td>Ctrl+Shift+Tab</td><td>Previous Document</td><td>Activate the previous MDI child window</td></tr>
 </table>
+
