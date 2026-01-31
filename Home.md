@@ -1242,7 +1242,7 @@
 
 <p>The song grid has features in common with the track view's <a href="#Track_Steps">steps pane</a>. For example, left-clicking toggles cells, and a rectangular range of cells can be <a href="#Cell_selection">drag-selected</a> via the right mouse button, similarly to <a href="#Step_Selection">step selection</a>. The ruler at the top of the grid is marked in beats and ticks, and possibly also in measures, depending on the <a href="#Meter">meter</a>. Left-clicking in the ruler jumps to the corresponding <a href="#Song_position">song position</a>. Right-clicking in the ruler clears the current cell selection.
 
-<p>Be careful when editing while zoomed out, because the further out you're zoomed, the more details are hidden. This is most likely to be a problem when extending an existing dub. In such cases you should zoom in and make sure you haven't left unintended gaps. It's also recommended to step through your dubs, using the left and right arrow keys in combination with the <span class="key">Alt</span> key, as this can help you find mistakes.
+<p>Be careful when editing while zoomed out, because the further out you're zoomed, the more details are hidden. This is most likely to be a problem when extending an existing dub. In such cases you should zoom in and make sure you haven't left unintended gaps. It's also recommended to step through your dubs, using the left and right arrow keys in combination with the <span class="key">Shift</span> key, as this can help you find mistakes.
 
 <a name="Song_grid_quick_help"><h3>Quick help</h3></a>
 
@@ -3207,3 +3207,4 @@
 <tr><td>Ctrl+Tab</td><td>Next Document</td><td>Activate the next MDI child window</td></tr>
 <tr><td>Ctrl+Shift+Tab</td><td>Previous Document</td><td>Activate the previous MDI child window</td></tr>
 </table>
+
